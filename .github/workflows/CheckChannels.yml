@@ -1,4 +1,4 @@
-name: Daily Channel Link Checker
+name: Channel Checker
 
 on:
   schedule:
@@ -26,7 +26,7 @@ jobs:
             clean_url=$(echo "$url" | tr -d '\r\n[:space:]')
             echo "בודק את הערוץ: $name..."
 
-            code=$(curl -s -L -o /dev/null -w "%{http_code}" --max-time 10 -H "User-Agent: Mozilla/5.0" "$clean_url")
+            code=$(curl -s -L -o /dev/null -w "%{http_code}" --max-time 10 -H "User-Agent: Mozilla/5.0" "$clean_url" || true)
             if [ "$code" -lt 200 ] || [ "$code" -ge 400 ]; then
               echo "❌ הערוץ $name לא זמין (HTTP $code)"
               failed_channels="${failed_channels}- **${name}** (ID: \`${id}\`, HTTP: \`${code}\`)\n"
