@@ -20,13 +20,17 @@ jobs:
         run: |
           failed_channels=""
 
-          while IFS=, read -r id name country category url || [ -n "$id" ]; do
+          while IFS=, read -r id name country category url logo || [ -n "$id" ]; do
             if [ "$id" = "id" ] || [ -z "$url" ]; then continue; fi
 
             clean_url=$(echo "$url" | tr -d '\r\n[:space:]')
             echo "בודק את הערוץ: $name..."
 
-            code=$(curl -s -L -o /dev/null -w "%{http_code}" --max-time 10 -H "User-Agent: Mozilla/5.0" "$clean_url" || true)
+            code=$(curl -s -L -o /dev/null -w "%{http_code}" --max-time 10 \
+              -H "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" \
+              -H "Accept: */*" \
+              "$clean_url" || true)
+
             if [ "$code" -lt 200 ] || [ "$code" -ge 400 ]; then
               echo "❌ הערוץ $name לא זמין (HTTP $code)"
               failed_channels="${failed_channels}- **${name}** (ID: \`${id}\`, HTTP: \`${code}\`)\n"
